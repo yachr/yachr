@@ -1,8 +1,4 @@
 import { ITableRow } from './tableRow';
 
-/**
- * Represents a set of arguments provided to the Scenario Step call
- */
-export interface IStepArgument {
-  rows: ITableRow[];
-}
+/** Cucumber.js serializes a step argument as a data table or a doc string. */
+export type IStepArgument = { rows: ITableRow[] } | { content: string; line: number };

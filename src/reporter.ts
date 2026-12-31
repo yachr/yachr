@@ -64,7 +64,9 @@ export class Reporter {
       throw new Error(`Error reading htmlTemplate: ${err}`);
     }
 
-    const template = Handlebars.compile(reportTemplate);
+    // Indenting nested partials would add spaces to every line of a doc string.
+    const compileOptions = { preventIndent: true };
+    const template = Handlebars.compile(reportTemplate, compileOptions);
 
     // Gross work around because the template engine seems to reject
     // the work undefined as a property.
@@ -73,7 +75,7 @@ export class Reporter {
     );
 
     Handlebars.registerPartial({
-      feature: Handlebars.compile(featureTemplate),
+      feature: Handlebars.compile(featureTemplate, compileOptions),
     });
 
     Handlebars.registerPartial({
