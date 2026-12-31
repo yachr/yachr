@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import { load } from 'cheerio';
 import * as fs from 'fs';
 
 import { FeatureSummary } from './models/aggregator/featureSummary';
@@ -52,6 +53,26 @@ describe('reporter', () => {
     // Clean up test
     // Comment this out if you want to view the generated html
     fs.unlinkSync(options.output);
+  });
+
+  it('displays doc strings as literal multiline text and keeps data tables intact', () => {
+    const options = { jsonFile: './src/samples/results.json', output: './src/samples/arguments.html' };
+    const suite = reporter.parseJsonFile(options.jsonFile);
+    const steps = suite.features[0].elements[0].steps.filter(step => !step.hidden);
+    const content = 'Some doc string\n  <em>literal</em> & text';
+    steps[0].arguments = [{ content, line: 13 }];
+    steps[1].arguments = [{ rows: [{ cells: ['Table cell'] }] }];
+    reporter.parseJsonFile = () => suite;
+
+    reporter.generate(options);
+    try {
+      const $ = load(fs.readFileSync(options.output, 'utf8'));
+      expect($('.scenario pre').text()).to.equal(content);
+      expect($('.scenario table')).to.have.length(1);
+      expect($('.scenario td').text()).to.equal('Table cell');
+    } finally {
+      fs.unlinkSync(options.output);
+    }
   });
 
   it('should update options with required defaults if the user does not supply them', () => {

@@ -32,9 +32,8 @@
     step">{{this.keyword}}</strong>
     {{ this.name }}
   </p>
-  {{#if this.arguments.length }}
-  <p>
-    {{#each this.arguments }}
+  {{#each this.arguments }}
+    {{#if this.rows}}
       <table>
       {{#each this.rows}}
         <tr>
@@ -44,9 +43,10 @@
         </tr>
       {{/each}}
       </table>
-    {{/each}}
-  </p>
-  {{/if}}
+    {{else if this.content}}
+      <pre><code>{{this.content}}</code></pre>
+    {{/if}}
+  {{/each}}
   {{#if this.embeddings.length }}
   <p>
     {{#each this.embeddings }}
